@@ -70,6 +70,10 @@ Closed-without-merge PRs are **not** `merged` or `done`.
 1. Run `./scripts/issue-get.sh <TICKET_ID>` to retrieve ticket summary, description, and criteria.
 2. If the script exits with a configure/error message, stop and help the user wire their tracker CLI — do not invent ticket content.
 3. Classify the ticket as `bug` or `feature` based on issue metadata or user request (`fix bug` → bugfix).
+4. **Readiness check (before branching).** Confirm the ticket states:
+   - For bugs: a repro or the current (wrong) behavior, and the expected behavior.
+   - For features: the expected behavior and acceptance criteria.
+   If any of these is missing or ambiguous, stop and ask the user or ticket owner. Do not infer requirements from guesswork. Do not create a branch until the ticket is ready.
 
 ### 2. Branching
 1. Prefer the primary change surface first (often the shared UI package). Do not branch unrelated dirty repos.
@@ -79,10 +83,11 @@ Closed-without-merge PRs are **not** `merged` or `done`.
    - Feature: `feature/<TICKET_ID>`
 
 ### 3. Implement & Test
-1. Make code modifications adhering to project rules / `AGENTS.md`.
-2. Write unit, integration, or regression tests demonstrating the change or bug fix.
-3. Execute tests using appropriate run commands. Record pass/fail/skip honestly in progress evidence (never mark unrun checks as passed).
-4. If a UI bug is involved: reproduce in the running app (exact route + step or screenshot); verify create **and** edit and every wizard step; assert the failure mode in tests.
+1. Write the regression or feature test first, before changing production code. For bugs, assert the failure mode. For features, assert the missing behavior.
+2. **Red before green.** Run the new test against the current code and confirm it fails for the reason in the ticket. Record the failing output in progress evidence. If it passes on unfixed code, it does not demonstrate the change: rewrite it before continuing. (Skip only if the user explicitly waived tests, and record the waiver.)
+3. Make code modifications adhering to project rules / `AGENTS.md`.
+4. Execute tests using appropriate run commands. Record pass/fail/skip honestly in progress evidence (never mark unrun checks as passed). Confirm the previously red test is now green.
+5. If a UI bug is involved: reproduce in the running app (exact route + step or screenshot); verify create **and** edit and every wizard step; assert the failure mode in tests.
 
 ### 4. Validation Gate — Commit (STOP)
 1. Present the human gate with an **Impact Area** summary:
